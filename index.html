@@ -88,5 +88,46 @@
     <p>619 Huff St #5, Winona, MN 55987 &middot; <a href="tel:+15074521170">(507) 452-1170</a> &middot; Mon&ndash;Sat 7 AM &ndash; 2 PM</p>
   </div>
 </footer>
+<script>
+(function () {
+  var ctx;
+  var AC = window.AudioContext || window.webkitAudioContext;
+  function crunch() {
+    if (!AC) return;
+    ctx = ctx || new AC();
+    if (ctx.state === 'suspended') ctx.resume();
+    var t = ctx.currentTime;
+    for (var i = 0; i < 3; i++) {
+      var len = Math.floor(ctx.sampleRate * (0.06 + Math.random() * 0.04));
+      var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var j = 0; j < len; j++) {
+        data[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / len, 3);
+      }
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      var filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1500 + Math.random() * 2500;
+      filter.Q.value = 0.8;
+      var gain = ctx.createGain();
+      gain.gain.value = 0.7;
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(t + i * 0.09);
+    }
+  }
+  var links = document.querySelectorAll('main a.btn[href="menu.html"]');
+  Array.prototype.forEach.call(links, function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !AC) return;
+      e.preventDefault();
+      crunch();
+      setTimeout(function () { window.location.href = a.href; }, 400);
+    });
+  });
+})();
+</script>
 </body>
 </html>
